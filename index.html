@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación Final · Flutter + Backend · SENA ADSO</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#39a900;--verde-o:#2d8500;--verde-c:#e8f6e0;--tinta:#1d2b16;--gris:#5b6b52;--borde:#d7e4cf;--rojo:#c0392b;--ambar:#e08e0b;--bg:#f5f8f2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tinta);-webkit-user-select:none;user-select:none}
+h1,h2,h3{font-family:'Syne',sans-serif}
+.pantalla{display:none;min-height:100vh}
+.pantalla.activa{display:flex}
+button{font-family:inherit;cursor:pointer}
+
+/* ── Inicio ── */
+#inicio{align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#39a900 0%,#2d8500 100%)}
+.tarjeta-inicio{background:#fff;border-radius:20px;padding:40px;max-width:560px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.tarjeta-inicio .tag{display:inline-block;background:var(--verde-c);color:var(--verde-o);font-weight:700;font-size:12px;padding:5px 12px;border-radius:99px;letter-spacing:.5px}
+.tarjeta-inicio h1{font-size:30px;margin:14px 0 8px}
+.tarjeta-inicio p.sub{color:var(--gris);margin-bottom:22px}
+.reglas{background:var(--bg);border:1px solid var(--borde);border-radius:12px;padding:16px 18px;margin-bottom:22px;font-size:14px;line-height:1.7}
+.reglas b{color:var(--verde-o)}
+.reglas .alerta{color:var(--rojo);font-weight:700}
+label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+#nombre{width:100%;padding:14px 16px;font-size:17px;border:2px solid var(--borde);border-radius:12px;font-family:inherit;outline:none;-webkit-user-select:text;user-select:text}
+#nombre:focus{border-color:var(--verde)}
+.btn{background:var(--verde);color:#fff;border:none;border-radius:12px;padding:15px 26px;font-size:17px;font-weight:700;transition:.15s}
+.btn:hover{background:var(--verde-o)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sec{background:#fff;color:var(--verde-o);border:2px solid var(--verde)}
+.btn.sec:hover{background:var(--verde-c)}
+.btn.full{width:100%;margin-top:16px}
+.error{color:var(--rojo);font-weight:700;font-size:14px;margin-top:12px;min-height:20px}
+
+/* ── Examen ── */
+#examen{flex-direction:column;background:var(--bg)}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--verde);color:#fff;padding:12px 28px;position:sticky;top:0;z-index:5}
+.barra .quien{font-weight:700}
+.barra .quien small{display:block;font-weight:400;opacity:.85}
+.chips{display:flex;gap:10px;align-items:center}
+.chip{background:rgba(255,255,255,.18);border-radius:99px;padding:8px 16px;font-weight:700;font-size:15px}
+.chip.alerta{background:var(--rojo)}
+#reloj{font-family:'Syne',sans-serif;font-size:22px;min-width:92px;text-align:center}
+#reloj.poco{background:var(--rojo);animation:parpadeo 1s infinite}
+@keyframes parpadeo{50%{opacity:.6}}
+.progreso{height:6px;background:rgba(0,0,0,.12)}
+.progreso i{display:block;height:100%;width:0;background:#fff;transition:width .25s}
+.cuerpo{flex:1;display:grid;grid-template-columns:1fr 260px;gap:24px;padding:28px;max-width:1300px;width:100%;margin:0 auto}
+.pregunta{background:#fff;border:1px solid var(--borde);border-radius:18px;padding:34px;display:flex;flex-direction:column}
+.area{display:inline-block;align-self:flex-start;background:var(--verde-c);color:var(--verde-o);font-weight:700;font-size:12px;padding:5px 12px;border-radius:99px}
+.pregunta h2{font-size:24px;line-height:1.4;margin:16px 0 24px;font-family:'DM Sans',sans-serif;font-weight:700}
+.opciones{display:flex;flex-direction:column;gap:12px}
+.op{display:flex;gap:14px;align-items:flex-start;text-align:left;background:#fff;border:2px solid var(--borde);border-radius:14px;padding:16px 18px;font-size:17px;color:var(--tinta);transition:.12s}
+.op:hover{border-color:var(--verde);background:var(--verde-c)}
+.op .letra{flex:none;width:32px;height:32px;border-radius:50%;background:var(--bg);border:2px solid var(--borde);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.op.sel{border-color:var(--verde);background:var(--verde-c)}
+.op.sel .letra{background:var(--verde);border-color:var(--verde);color:#fff}
+.nav{display:flex;justify-content:space-between;margin-top:auto;padding-top:28px;gap:12px}
+.lateral{background:#fff;border:1px solid var(--borde);border-radius:18px;padding:20px;align-self:start;position:sticky;top:90px}
+.lateral h3{font-size:14px;margin-bottom:12px;color:var(--gris)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.grid button{aspect-ratio:1;border-radius:10px;border:2px solid var(--borde);background:#fff;font-weight:700;font-size:14px;color:var(--tinta)}
+.grid button.resp{background:var(--verde);border-color:var(--verde);color:#fff}
+.grid button.actual{outline:3px solid var(--tinta);outline-offset:1px}
+.leyenda{font-size:12px;color:var(--gris);margin-top:14px;line-height:1.6}
+
+/* ── Overlays ── */
+.overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(20,30,15,.96)}
+.overlay.activa{display:flex}
+.modal{background:#fff;border-radius:20px;padding:36px;max-width:520px;width:100%;text-align:center}
+.modal h2{font-size:26px;margin-bottom:10px}
+.modal p{color:var(--gris);line-height:1.6;margin-bottom:8px}
+.modal .grande{font-size:56px;margin-bottom:6px}
+.modal.peligro h2{color:var(--rojo)}
+.modal .fila{display:flex;gap:12px;margin-top:20px}
+.modal .fila .btn{flex:1}
+
+/* ── Resultado ── */
+#resultado{align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#39a900 0%,#2d8500 100%)}
+.res{background:#fff;border-radius:22px;padding:44px;max-width:540px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.res h1{font-size:26px;margin-bottom:4px}
+.res .nombre{color:var(--gris);margin-bottom:22px}
+.res .nota{font-family:'Syne',sans-serif;font-size:84px;font-weight:800;line-height:1}
+.res .nota small{font-size:28px;color:var(--gris)}
+.res .estado{display:inline-block;margin:14px 0 20px;padding:8px 20px;border-radius:99px;font-weight:700}
+.res .estado.ok{background:var(--verde-c);color:var(--verde-o)}
+.res .estado.mal{background:#fdeaea;color:var(--rojo)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stats div{background:var(--bg);border:1px solid var(--borde);border-radius:12px;padding:12px}
+.stats b{display:block;font-size:22px}
+.stats span{font-size:12px;color:var(--gris)}
+.aviso-cierre{background:#fff6e0;border:1px solid #f0d58a;color:#7a5a00;border-radius:12px;padding:12px;font-size:14px;margin-bottom:16px}
+
+@media(max-width:860px){.cuerpo{grid-template-columns:1fr;padding:16px}.lateral{position:static}.barra{padding:10px 14px;flex-wrap:wrap}.pregunta{padding:22px}.pregunta h2{font-size:20px}}
+</style>
+</head>
+<body>
+
+<!-- ═════ INICIO ═════ -->
+<section id="inicio" class="pantalla activa">
+  <div class="tarjeta-inicio">
+    <span class="tag">SENA · ADSO · EVALUACIÓN FINAL</span>
+    <h1>Flutter + Backend</h1>
+    <p class="sub">Café Místico · 20 preguntas de selección múltiple</p>
+    <div class="reglas">
+      ⏱ <b>30 minutos</b> en total (10 de Flutter + 10 de Backend).<br>
+      🖥 La evaluación se abre en <b>pantalla completa</b>.<br>
+      ⚠ Si sale de la pantalla (cambiar de pestaña, minimizar, Esc…) se registra una salida.<br>
+      <span class="alerta">1.ª salida: advertencia · 2.ª salida: la evaluación se cierra y se envía lo respondido.</span><br>
+      📝 Solo tiene <b>un intento</b>. Al terminar verá su nota.
+    </div>
+    <label for="nombre">Escriba su nombre completo</label>
+    <input id="nombre" type="text" maxlength="80" placeholder="Ej: Ana María Pérez" autocomplete="off">
+    <button id="btnIniciar" class="btn full">Comenzar evaluación</button>
+    <div id="errInicio" class="error"></div>
+    <div style="text-align:center;margin-top:6px">
+      <a href="#" id="linkAdmin" style="color:var(--gris);font-size:13px">Acceso instructor</a>
+    </div>
+    <div id="boxAdmin" style="display:none;margin-top:14px;padding-top:16px;border-top:1px solid var(--borde)">
+      <label for="claveAdmin">Clave de administrador</label>
+      <input id="claveAdmin" type="password" autocomplete="off" style="width:100%;padding:12px 14px;font-size:16px;border:2px solid var(--borde);border-radius:12px;font-family:inherit;outline:none;-webkit-user-select:text;user-select:text">
+      <button id="btnAdmin" class="btn sec full" style="margin-top:10px;padding:12px">Entrar al panel</button>
+      <div id="errAdmin" class="error"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ EXAMEN ═════ -->
+<section id="examen" class="pantalla">
+  <div class="barra">
+    <div class="quien"><span id="qNombre"></span><small id="qPos"></small></div>
+    <div class="chips">
+      <div class="chip" id="chipSalidas">Salidas: 0/2</div>
+      <div class="chip" id="reloj">30:00</div>
+    </div>
+  </div>
+  <div class="progreso"><i id="barraProg"></i></div>
+  <div class="cuerpo">
+    <div class="pregunta">
+      <span class="area" id="qArea"></span>
+      <h2 id="qTexto"></h2>
+      <div class="opciones" id="qOpciones"></div>
+      <div class="nav">
+        <button class="btn sec" id="btnAnt">← Anterior</button>
+        <button class="btn" id="btnSig">Siguiente →</button>
+      </div>
+    </div>
+    <aside class="lateral">
+      <h3>PREGUNTAS</h3>
+      <div class="grid" id="grid"></div>
+      <p class="leyenda"><b>Verde</b> = respondida · <b>Blanca</b> = pendiente<br><span id="contResp">0</span>/20 respondidas</p>
+      <button class="btn full" id="btnFinalizar" style="font-size:15px;padding:13px">Finalizar y enviar</button>
+    </aside>
+  </div>
+</section>
+
+<!-- ═════ RESULTADO ═════ -->
+<section id="resultado" class="pantalla">
+  <div class="res">
+    <h1>Evaluación finalizada</h1>
+    <div class="nombre" id="rNombre"></div>
+    <div id="rAviso"></div>
+    <div class="nota"><span id="rNota">0.0</span><small> / 5.0</small></div>
+    <div class="estado" id="rEstado"></div>
+    <div class="stats">
+      <div><b id="rCorrectas">0</b><span>Correctas</span></div>
+      <div><b id="rPorc">0%</b><span>Porcentaje</span></div>
+      <div><b id="rSalidas">0</b><span>Salidas</span></div>
+    </div>
+    <p style="color:var(--gris);font-size:14px">Su resultado ya fue registrado. Ya puede cerrar esta ventana.</p>
+  </div>
+</section>
+
+<!-- ═════ OVERLAY: ADVERTENCIA 1.ª SALIDA ═════ -->
+<div class="overlay" id="ovAdvertencia">
+  <div class="modal peligro">
+    <div class="grande">⚠️</div>
+    <h2>Salió de la evaluación</h2>
+    <p>Se registró <b>1 de 2 salidas</b>.</p>
+    <p><b>Una salida más y la evaluación se cerrará</b> automáticamente con lo que lleve respondido.</p>
+    <p style="font-size:13px">El tiempo sigue corriendo.</p>
+    <button class="btn full" id="btnVolver">Volver a pantalla completa</button>
+  </div>
+</div>
+
+<!-- ═════ OVERLAY: CONFIRMAR ENVÍO ═════ -->
+<div class="overlay" id="ovConfirmar">
+  <div class="modal">
+    <h2>¿Finalizar evaluación?</h2>
+    <p id="confTexto"></p>
+    <div class="fila">
+      <button class="btn sec" id="btnCancelarFin">Seguir</button>
+      <button class="btn" id="btnConfirmarFin">Sí, enviar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═════ OVERLAY: ENVIANDO ═════ -->
+<div class="overlay" id="ovEnviando">
+  <div class="modal"><div class="grande">⏳</div><h2>Enviando…</h2><p>No cierre esta ventana.</p></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwxsbXkVLDBGhb5t2398v_rHqGGhSquS_NNNgKn1RtVP5Uxk129AKdwmCzT-FMIe8Yf/exec'; // termina en /exec
+  const $ = id => document.getElementById(id);
+  const LETRAS = ['A','B','C','D'];
+
+  // ─── Estado ───
+  let token = null, nombre = '', preguntas = [], respuestas = {}, actual = 0;
+  let salidas = 0, maxSalidas = 2;
+  let activo = false;      // la evaluación está en curso
+  let pausado = false;     // advertencia visible: no contar más salidas hasta volver
+  let finalizando = false;
+  let finTiempo = 0, relojInt = null;
+  let ordenOpciones = {};  // por pregunta: orden barajado de índices originales
+
+  function mostrar(id){
+    document.querySelectorAll('.pantalla').forEach(p=>p.classList.remove('activa'));
+    $(id).classList.add('activa');
+  }
+  const overlay = (id, on) => $(id).classList.toggle('activa', on);
+
+  // ─── Utilidades ───
+  function barajar(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
+  async function post(ruta, cuerpo){
+    // Sin cabecera Content-Type para evitar el preflight CORS de Apps Script
+    const r = await fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({action:ruta.slice(1)},cuerpo))});
+    const d = await r.json().catch(()=>({ok:false,mensaje:'Respuesta inválida del servidor'}));
+    if(!d.ok) throw Object.assign(new Error(d.mensaje||'Error'),{status:d.status});
+    return d.data;
+  }
+  const pedirFS = () => {
+    const el = document.documentElement;
+    return (el.requestFullscreen||el.webkitRequestFullscreen||(()=>Promise.reject())).call(el);
+  };
+  const salirFS = () => {
+    const f = document.exitFullscreen||document.webkitExitFullscreen;
+    if(document.fullscreenElement && f) return f.call(document).catch(()=>{});
+  };
+  const enFS = () => !!(document.fullscreenElement||document.webkitFullscreenElement);
+
+  // ─── Iniciar ───
+  $('btnIniciar').addEventListener('click', async ()=>{
+    const n = $('nombre').value.trim();
+    $('errInicio').textContent = '';
+    if(n.length<3){ $('errInicio').textContent='Escriba su nombre completo.'; return; }
+    const el = document.documentElement;
+    if(!(el.requestFullscreen||el.webkitRequestFullscreen)){
+      $('errInicio').textContent='Este navegador no permite pantalla completa. Use Chrome o Edge en un computador.'; return;
+    }
+    $('btnIniciar').disabled = true;
+    try{
+      await pedirFS();                       // debe ir dentro del clic del usuario
+    }catch{
+      $('errInicio').textContent='Debe permitir la pantalla completa para presentar la evaluación.';
+      $('btnIniciar').disabled=false; return;
+    }
+    try{
+      const d = await post('/iniciar',{nombre:n});
+      token=d.token; nombre=d.nombre; preguntas=d.preguntas; maxSalidas=d.maxSalidas;
+      preguntas.forEach(p=>{ordenOpciones[p.id]=barajar(p.opciones.map((_,i)=>i))});
+      finTiempo = Date.now()+d.restanteSeg*1000;
+      $('qNombre').textContent = nombre;
+      construirGrid(); pintar(); mostrar('examen');
+      activo = true; salidas = 0; actualizarChipSalidas();
+      relojInt = setInterval(tick,500); tick();
+    }catch(e){
+      salirFS();
+      $('errInicio').textContent = e.message || 'No se pudo conectar con el servidor.';
+      $('btnIniciar').disabled=false;
+    }
+  });
+  $('nombre').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnIniciar').click()});
+
+  // ─── Reloj ───
+  function tick(){
+    const s = Math.max(0, Math.ceil((finTiempo-Date.now())/1000));
+    $('reloj').textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+    $('reloj').classList.toggle('poco', s<=300);
+    if(s<=0 && activo) finalizar('tiempo');
+  }
+
+  // ─── Pintar pregunta ───
+  function pintar(){
+    const p = preguntas[actual];
+    $('qPos').textContent = 'Pregunta '+(actual+1)+' de '+preguntas.length;
+    $('qArea').textContent = p.area;
+    $('qTexto').textContent = p.enunciado;
+    const cont = $('qOpciones'); cont.innerHTML='';
+    ordenOpciones[p.id].forEach((idxOrig,pos)=>{
+      const b = document.createElement('button');
+      b.className='op'+(respuestas[p.id]===idxOrig?' sel':'');
+      const l=document.createElement('span'); l.className='letra'; l.textContent=LETRAS[pos];
+      const t=document.createElement('span'); t.textContent=p.opciones[idxOrig];
+      b.append(l,t);
+      b.addEventListener('click',()=>{ respuestas[p.id]=idxOrig; guardar(); pintar(); });
+      cont.appendChild(b);
+    });
+    $('btnAnt').style.visibility = actual===0?'hidden':'visible';
+    $('btnSig').style.visibility = actual===preguntas.length-1?'hidden':'visible';
+    const n = Object.keys(respuestas).length;
+    $('contResp').textContent = n;
+    $('barraProg').style.width = (n/preguntas.length*100)+'%';
+    [...$('grid').children].forEach((b,i)=>{
+      b.className = (respuestas[preguntas[i].id]!==undefined?'resp':'')+(i===actual?' actual':'');
+    });
+  }
+  function construirGrid(){
+    const g=$('grid'); g.innerHTML='';
+    preguntas.forEach((_,i)=>{
+      const b=document.createElement('button'); b.textContent=i+1;
+      b.addEventListener('click',()=>{actual=i;pintar()});
+      g.appendChild(b);
+    });
+  }
+  $('btnAnt').addEventListener('click',()=>{if(actual>0){actual--;pintar()}});
+  $('btnSig').addEventListener('click',()=>{if(actual<preguntas.length-1){actual++;pintar()}});
+
+  // ─── Autoguardado (sin bloquear la UI) ───
+  function guardar(){
+    if(!token||finalizando) return;
+    post('/guardar',{token,respuestas,salidas}).catch(()=>{});
+  }
+
+  // ─── Detección de salidas ───
+  function actualizarChipSalidas(){
+    $('chipSalidas').textContent='Salidas: '+salidas+'/'+maxSalidas;
+    $('chipSalidas').classList.toggle('alerta',salidas>0);
+  }
+  function registrarSalida(){
+    if(!activo||pausado||finalizando) return;
+    salidas++; actualizarChipSalidas();
+    if(salidas>=maxSalidas){ finalizar('salidas'); return; }
+    pausado = true;
+    overlay('ovConfirmar',false);
+    overlay('ovAdvertencia',true);
+    guardar();
+  }
+  document.addEventListener('fullscreenchange',()=>{ if(!enFS()) registrarSalida(); });
+  document.addEventListener('webkitfullscreenchange',()=>{ if(!enFS()) registrarSalida(); });
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) registrarSalida(); });
+  window.addEventListener('blur',()=>{ registrarSalida(); });
+
+  $('btnVolver').addEventListener('click', async ()=>{
+    try{
+      await pedirFS();
+      overlay('ovAdvertencia',false);
+      setTimeout(()=>{ pausado=false; },900);   // margen para que se asienten los eventos de foco
+    }catch{ /* sigue la advertencia visible */ }
+  });
+
+  // ─── Finalizar ───
+  $('btnFinalizar').addEventListener('click',()=>{
+    const faltan = preguntas.length-Object.keys(respuestas).length;
+    $('confTexto').textContent = faltan>0
+      ? 'Le faltan '+faltan+' pregunta(s) sin responder. Una vez envíe no podrá volver.'
+      : 'Respondió todas las preguntas. Una vez envíe no podrá volver.';
+    overlay('ovConfirmar',true);
+  });
+  $('btnCancelarFin').addEventListener('click',()=>overlay('ovConfirmar',false));
+  $('btnConfirmarFin').addEventListener('click',()=>finalizar('envio'));
+
+  async function finalizar(motivo){
+    if(finalizando) return;
+    finalizando = true; activo = false;
+    clearInterval(relojInt);
+    overlay('ovAdvertencia',false); overlay('ovConfirmar',false); overlay('ovEnviando',true);
+    let d=null;
+    for(let intento=0; intento<5 && !d; intento++){
+      try{ d = await post('/finalizar',{token,respuestas,salidas,motivo}); }
+      catch(e){ await new Promise(r=>setTimeout(r,1500)); }
+    }
+    overlay('ovEnviando',false);
+    await salirFS();
+    if(!d){
+      d = {nombre,correctas:'?',total:preguntas.length,nota:'—',porcentaje:'—',salidas,motivoCierre:motivo,error:true};
+    }
+    mostrarResultado(d);
+  }
+  function mostrarResultado(d){
+    $('rNombre').textContent = d.nombre;
+    $('rNota').textContent = typeof d.nota==='number'?d.nota.toFixed(1):d.nota;
+    $('rCorrectas').textContent = d.correctas+'/'+d.total;
+    $('rPorc').textContent = d.porcentaje+(typeof d.porcentaje==='number'?'%':'');
+    $('rSalidas').textContent = d.salidas;
+    const aprobo = typeof d.nota==='number' && d.nota>=3.0;
+    const est = $('rEstado');
+    est.textContent = d.error ? 'No se pudo confirmar el envío. Avise al instructor.' : (aprobo?'✔ Aprobado':'✘ No aprobado');
+    est.className = 'estado '+(aprobo?'ok':'mal');
+    const av = $('rAviso'); av.innerHTML='';
+    const msg = d.motivoCierre==='salidas' ? 'La evaluación se cerró por superar el límite de salidas de pantalla.'
+              : d.motivoCierre==='tiempo' ? 'Se acabó el tiempo; se calificó lo respondido.' : '';
+    if(msg){const x=document.createElement('div');x.className='aviso-cierre';x.textContent=msg;av.appendChild(x);}
+    mostrar('resultado');
+  }
+
+  // ─── Acceso del instructor ───
+  $('linkAdmin').addEventListener('click',e=>{e.preventDefault();const b=$('boxAdmin');b.style.display=b.style.display==='none'?'block':'none';if(b.style.display==='block')$('claveAdmin').focus()});
+  async function entrarAdmin(){
+    const c=$('claveAdmin').value; $('errAdmin').textContent='';
+    if(!c){$('errAdmin').textContent='Escriba la clave.';return}
+    $('btnAdmin').disabled=true;
+    try{ const datos=await post('/listar',{clave:c}); sessionStorage.setItem('adminKey',c); sessionStorage.setItem('adminDatos',JSON.stringify(datos||[])); location.href='admin.html'; }
+    catch(e){ $('errAdmin').textContent=e.message||'No se pudo conectar.'; $('btnAdmin').disabled=false; }
+  }
+  $('btnAdmin').addEventListener('click',entrarAdmin);
+  $('claveAdmin').addEventListener('keydown',e=>{if(e.key==='Enter')entrarAdmin()});
+
+  // ─── Protecciones básicas ───
+  document.addEventListener('contextmenu',e=>{if(!['nombre','claveAdmin'].includes(e.target.id))e.preventDefault()});
+  ['copy','cut','paste','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!['nombre','claveAdmin'].includes(e.target.id))e.preventDefault()}));
+  document.addEventListener('keydown',e=>{
+    const k=e.key.toLowerCase();
+    if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['i','j','c'].includes(k))||(e.ctrlKey&&['u','s','p'].includes(k))) e.preventDefault();
+  });
+  window.addEventListener('beforeunload',e=>{ if(activo){e.preventDefault();e.returnValue='';} });
+})();
+</script>
+</body>
+</html>

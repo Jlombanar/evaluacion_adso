@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · Resultados Evaluación Final</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#39a900;--verde-o:#2d8500;--verde-c:#e8f6e0;--tinta:#1d2b16;--gris:#5b6b52;--borde:#d7e4cf;--rojo:#c0392b;--ambar:#e08e0b;--bg:#f5f8f2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tinta)}
+h1,h2{font-family:'Syne',sans-serif}
+button{font-family:inherit;cursor:pointer}
+.topbar{background:var(--verde);color:#fff;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:20px}
+.btn{background:var(--verde);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:14px}
+.btn:hover{background:var(--verde-o)}
+.btn.blanco{background:#fff;color:var(--verde-o)}
+.btn.rojo{background:#fff;color:var(--rojo);border:1px solid var(--rojo);padding:6px 12px;font-size:12px}
+.btn.rojo:hover{background:var(--rojo);color:#fff}
+.wrap{max-width:1250px;margin:0 auto;padding:24px}
+#login{max-width:420px;margin:90px auto;background:#fff;border:1px solid var(--borde);border-radius:18px;padding:34px;text-align:center}
+#login h2{margin-bottom:6px}
+#login p{color:var(--gris);margin-bottom:18px;font-size:14px}
+#login input{width:100%;padding:13px;border:2px solid var(--borde);border-radius:10px;font-size:16px;margin-bottom:12px;font-family:inherit;outline:none}
+#login input:focus{border-color:var(--verde)}
+#errLogin{color:var(--rojo);font-weight:700;font-size:14px;margin-top:10px;min-height:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:16px}
+.stat b{display:block;font-family:'Syne',sans-serif;font-size:28px}
+.stat span{color:var(--gris);font-size:13px}
+.tools{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.tools input{flex:1;min-width:200px;padding:11px 14px;border:2px solid var(--borde);border-radius:10px;font-family:inherit;font-size:14px;outline:none}
+.tools input:focus{border-color:var(--verde)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--borde);border-radius:14px;overflow:hidden;font-size:14px}
+th{background:var(--verde-c);color:var(--verde-o);text-align:left;padding:12px;font-size:12px;letter-spacing:.4px;cursor:pointer;white-space:nowrap}
+td{padding:11px 12px;border-top:1px solid var(--borde)}
+tr.fila{cursor:pointer}
+tr.fila:hover{background:#fafdf7}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--verde-c);color:var(--verde-o)}
+.pill.mal{background:#fdeaea;color:var(--rojo)}
+.pill.cur{background:#fff3d6;color:#8a5d00}
+.pill.gris{background:#eceee9;color:var(--gris)}
+.nota{font-family:'Syne',sans-serif;font-size:17px}
+.detalle td{background:#fbfdf9;padding:16px 22px}
+.det{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+.d{padding:7px 10px;border-radius:8px;font-size:13px;line-height:1.4}
+.d.ok{background:#eef8e8}.d.mal{background:#fdf0f0}.d.sin{background:#f1f2ee}
+.d small{display:block;color:var(--gris)}
+.vacio{text-align:center;padding:40px;color:var(--gris)}
+@media(max-width:800px){.det{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>📊 Resultados · Evaluación Final Flutter + Backend</h1>
+  <div id="acciones" style="display:none;gap:8px">
+    <button class="btn blanco" id="btnCSV">⬇ Exportar CSV</button>
+    <button class="btn blanco" id="btnRecargar">↻ Actualizar</button>
+    <button class="btn blanco" id="btnSalir">Salir</button>
+  </div>
+</div>
+
+<div id="login" style="display:none">
+  <h2>Acceso del instructor</h2>
+  <p>Ingrese la clave de administrador (ADMIN_KEY del servidor).</p>
+  <input id="clave" type="password" placeholder="Clave de administrador">
+  <button class="btn" style="width:100%;padding:13px" id="btnEntrar">Entrar</button>
+  <div id="errLogin"></div>
+</div>
+
+<div class="wrap" id="panel" style="display:none">
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b><span>Aprendices</span></div>
+    <div class="stat"><b id="sFin">0</b><span>Finalizaron</span></div>
+    <div class="stat"><b id="sCur">0</b><span>En curso</span></div>
+    <div class="stat"><b id="sProm">–</b><span>Promedio (0–5)</span></div>
+    <div class="stat"><b id="sApr">0</b><span>Aprobados (≥ 3.0)</span></div>
+    <div class="stat"><b id="sSal">0</b><span>Cerrados por salidas</span></div>
+  </div>
+  <div class="tools">
+    <input id="filtro" placeholder="Buscar por nombre…">
+  </div>
+  <table>
+    <thead><tr>
+      <th data-k="nombre">NOMBRE ⇅</th><th data-k="estado">ESTADO ⇅</th><th data-k="correctas">CORRECTAS ⇅</th>
+      <th data-k="nota">NOTA ⇅</th><th data-k="salidas">SALIDAS ⇅</th><th data-k="duracionSeg">DURACIÓN ⇅</th>
+      <th data-k="inicio">INICIO ⇅</th><th></th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<script>
+(function(){
+  const API_URL='https://script.google.com/macros/s/AKfycbwxsbXkVLDBGhb5t2398v_rHqGGhSquS_NNNgKn1RtVP5Uxk129AKdwmCzT-FMIe8Yf/exec'; // termina en /exec
+  const $=id=>document.getElementById(id);
+  let clave=sessionStorage.getItem('adminKey')||'';
+  let datos=[], orden={k:'inicio',asc:false}, abierto=new Set(), timer=null;
+
+  async function api(action,extra={}){
+    const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({action,clave},extra))});
+    const d=await r.json().catch(()=>({ok:false,mensaje:'Respuesta inválida del servidor'}));
+    if(!d.ok) throw Object.assign(new Error(d.mensaje||'Error'),{status:d.status});
+    return d.data;
+  }
+  async function cargar(){
+    try{
+      datos=await api('listar');
+      $('login').style.display='none'; $('panel').style.display='block'; $('acciones').style.display='flex';
+      pintar();
+    }catch(e){
+      if(e.status===401){sessionStorage.removeItem('adminKey');clave='';$('errLogin').textContent=e.message;mostrarLogin()}
+      else{$('errLogin').textContent=e.message; if($('panel').style.display==='none')mostrarLogin()}
+    }
+  }
+  function mostrarLogin(){$('login').style.display='block';$('panel').style.display='none';$('acciones').style.display='none';clearInterval(timer)}
+  $('btnEntrar').onclick=()=>{clave=$('clave').value;sessionStorage.setItem('adminKey',clave);$('errLogin').textContent='';cargar();clearInterval(timer);timer=setInterval(cargar,15000)};
+  $('clave').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnEntrar').click()});
+  $('btnRecargar').onclick=cargar;
+  $('btnSalir').onclick=()=>{clearInterval(timer);sessionStorage.removeItem('adminKey');sessionStorage.removeItem('adminDatos');location.href='index.html'};
+  $('filtro').oninput=pintar;
+  document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{
+    const k=th.dataset.k; orden={k,asc:orden.k===k?!orden.asc:true}; pintar();
+  });
+
+  const fmtDur=s=>s==null?'–':Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s';
+  const fmtFecha=d=>new Date(d).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
+  const motivo={envio:'Envió',salidas:'Por salidas',tiempo:'Por tiempo'};
+
+  function pintar(){
+    const q=$('filtro').value.trim().toLowerCase();
+    let lista=datos.filter(d=>d.nombre.toLowerCase().includes(q));
+    lista.sort((a,b)=>{
+      let x=a[orden.k],y=b[orden.k];
+      if(x==null)x=-Infinity; if(y==null)y=-Infinity;
+      if(typeof x==='string')return orden.asc?x.localeCompare(y):y.localeCompare(x);
+      return orden.asc?x-y:y-x;
+    });
+    const fin=datos.filter(d=>d.estado==='finalizado');
+    $('sTotal').textContent=datos.length;
+    $('sFin').textContent=fin.length;
+    $('sCur').textContent=datos.length-fin.length;
+    $('sProm').textContent=fin.length?(fin.reduce((s,d)=>s+d.nota,0)/fin.length).toFixed(1):'–';
+    $('sApr').textContent=fin.filter(d=>d.nota>=3).length;
+    $('sSal').textContent=fin.filter(d=>d.motivoCierre==='salidas').length;
+
+    const tb=$('tbody'); tb.innerHTML='';
+    if(!lista.length){tb.innerHTML='<tr><td colspan="8" class="vacio">Sin resultados todavía.</td></tr>';return}
+    for(const d of lista){
+      const tr=document.createElement('tr'); tr.className='fila';
+      const est=d.estado==='en_curso'?'<span class="pill cur">En curso</span>'
+        :'<span class="pill '+(d.nota>=3?'ok':'mal')+'">'+(d.nota>=3?'Aprobó':'No aprobó')+'</span> <span class="pill gris">'+motivo[d.motivoCierre]+'</span>';
+      tr.innerHTML='<td><b></b></td><td>'+est+'</td><td>'+(d.correctas==null?d.respondidas+' resp.':d.correctas+'/'+d.total)
+        +'</td><td class="nota">'+(d.nota==null?'–':d.nota.toFixed(1))+'</td><td>'+d.salidas+'/2</td><td>'+fmtDur(d.duracionSeg)
+        +'</td><td>'+fmtFecha(d.inicio)+'</td><td><button class="btn rojo">Borrar</button></td>';
+      tr.querySelector('b').textContent=d.nombre;
+      tr.onclick=()=>{abierto.has(d.id)?abierto.delete(d.id):abierto.add(d.id);pintar()};
+      tr.querySelector('button').onclick=async ev=>{
+        ev.stopPropagation();
+        if(!confirm('¿Borrar el intento de "'+d.nombre+'"? Podrá presentar de nuevo.'))return;
+        await api('borrar',{id:d.id}); cargar();
+      };
+      tb.appendChild(tr);
+      if(abierto.has(d.id)){
+        const dt=document.createElement('tr'); dt.className='detalle';
+        const td=document.createElement('td'); td.colSpan=8;
+        const g=document.createElement('div'); g.className='det';
+        for(const p of d.detalle){
+          const x=document.createElement('div');
+          x.className='d '+(p.elegida==null?'sin':p.ok?'ok':'mal');
+          const t=document.createElement('b'); t.textContent=(p.ok?'✔ ':p.elegida==null?'– ':'✘ ')+p.id+'. ['+p.area+'] '+p.enunciado;
+          const s=document.createElement('small');
+          s.textContent=p.ok?'Respondió: '+p.elegida:(p.elegida==null?'Sin responder':'Respondió: '+p.elegida)+' · Correcta: '+p.correcta;
+          x.append(t,s); g.appendChild(x);
+        }
+        td.appendChild(g); dt.appendChild(td); tb.appendChild(dt);
+      }
+    }
+  }
+
+  $('btnCSV').onclick=()=>{
+    const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const filas=[['Nombre','Estado','Cierre','Correctas','Total','Nota','Salidas','Duracion(s)','Inicio']];
+    datos.forEach(d=>filas.push([d.nombre,d.estado,d.motivoCierre,d.correctas,d.total,d.nota,d.salidas,d.duracionSeg,d.inicio]));
+    const blob=new Blob(['﻿'+filas.map(f=>f.map(esc).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='resultados_evaluacion.csv'; a.click();
+  };
+
+  if(clave){
+    // Si venimos de index.html con los datos ya cargados, mostrar el panel de inmediato
+    const previos=sessionStorage.getItem('adminDatos');
+    sessionStorage.removeItem('adminDatos');
+    if(previos){
+      try{datos=JSON.parse(previos)||[]}catch(e){datos=[]}
+      $('panel').style.display='block'; $('acciones').style.display='flex'; pintar();
+    }else{
+      cargar();
+    }
+    timer=setInterval(cargar,15000);
+  }else{
+    mostrarLogin();
+  }
+})();
+</script>
+</body>
+</html>
